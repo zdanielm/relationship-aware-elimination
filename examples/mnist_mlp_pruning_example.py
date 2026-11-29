@@ -104,10 +104,7 @@ def confusion_diff_plot(y_true, y_pred_pre, y_pred_post, num_labels, title, out_
     ax.set_title(title)
     for i in range(num_labels):
         for j in range(num_labels):
-            if cm_pre[i, j]:
-                pct = diff[i, j] / cm_pre[i, j] * 100
-                ax.text(j, i, f"{diff[i, j]:d} ({pct:.1f}%)", ha="center", va="center", fontsize=8)
-            else:
+            if diff[i, j]:
                 ax.text(j, i, f"{diff[i, j]:d}", ha="center", va="center", fontsize=8)
     fig.tight_layout()
     fig.savefig(out_path, dpi=150)

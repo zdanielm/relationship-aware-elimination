@@ -6,7 +6,7 @@
 ******
 
 - Keras with Tensorflow backend **✅**
-- Iterative pruning **🧪**
+- Iterative pruning **✅**
 - Keras 3.0, with PyTorch backend support **🚧**
 - Vanilla PyTorch support **🚧**
 
@@ -17,8 +17,8 @@
  - MLP (PT) **🚧**
  - CNN (K) **🚧**
  - CNN (PT) **🚧**
- 
- 
+
+
 *Legend:*
 **✅** *(Done)*
 **🚧** *(In Progress - Planned update)*
@@ -29,5 +29,7 @@
 
 
 ## Project Structure:
-- `examples/`: Usage examples
+- `examples/`: Usage examples and results
 - `src/`: Source code
+
+See `/examples/results/RAEN_driver.ipynb` for an example run

@@ -9,6 +9,7 @@ from sklearn.model_selection import train_test_split
 from tensorflow.keras import Input, Sequential
 from tensorflow.keras.datasets import mnist
 from tensorflow.keras.layers import Dense
+from tensorflow.keras.metrics import AUC, Precision, Recall
 from tensorflow.keras.regularizers import l2
 
 from src.mlp.keras.importance_pruner import (
@@ -58,7 +59,12 @@ def build_model(input_size, num_labels):
     m.compile(
         loss="categorical_crossentropy",
         optimizer="adam",
-        metrics=["accuracy"],
+        metrics=[
+            "accuracy",
+            Precision(name="precision"),
+            Recall(name="recall"),
+            AUC(name="roc_auc", multi_label=True),
+        ],
     )
     return m
 
@@ -75,6 +81,9 @@ def evaluate(model, x, y, label):
         "model": label,
         "loss": round(results["loss"], 4),
         "accuracy": round(results["accuracy"], 4),
+        "precision": round(results["precision"], 4),
+        "sensitivity": round(results["recall"], 4),
+        "roc_auc": round(results["roc_auc"], 4),
         "sparsity_pct": round(100 * zeros / total, 1) if total else 0.0,
     }
 

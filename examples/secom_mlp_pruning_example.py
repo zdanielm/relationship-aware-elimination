@@ -92,6 +92,9 @@ def evaluate(model, x, y, label):
         "model": label,
         "loss": round(results["loss"], 4),
         "accuracy": round(results["accuracy"], 4),
+        "precision": round(results["precision"], 4),
+        "sensitivity": round(results["recall"], 4),
+        "roc_auc": round(results["roc_auc"], 4),
         "sparsity_pct": round(100 * zeros / total, 1) if total else 0.0,
     }
 

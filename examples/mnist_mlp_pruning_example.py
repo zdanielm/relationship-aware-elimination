@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.metrics import confusion_matrix
+from sklearn.model_selection import train_test_split
 from tensorflow.keras import Input, Sequential
 from tensorflow.keras.datasets import mnist
 from tensorflow.keras.layers import Dense
@@ -111,9 +112,13 @@ def main(seed):
     tf.random.set_seed(seed)
 
     x_train, y_train_int, x_test, y_test_int = load_mnist()
+    x_val, x_test, y_val_int, y_test_int = train_test_split(
+        x_test, y_test_int, test_size=0.5, stratify=y_test_int, random_state=seed
+    )
     num_labels = len(np.unique(y_train_int))
     y_train = tf.keras.utils.to_categorical(y_train_int, num_labels)
     y_test = tf.keras.utils.to_categorical(y_test_int, num_labels)
+    y_val = tf.keras.utils.to_categorical(y_val_int, num_labels)
 
     # --- One-shot pruning (train -> score -> cut once -> fine-tune) ---
     model = build_model(x_train.shape[1], num_labels)
@@ -168,7 +173,7 @@ def main(seed):
         granularity="edges",
         pretrain_epochs=PRE_PRUNE_EPOCHS,
         fine_tune_epochs=max(2, POST_PRUNE_EPOCHS // N_ROUNDS),
-        validation_data=(x_test, y_test),
+        validation_data=(x_val, y_val),
         hard_masking=True,
         reconstruct_model=True,
         fit_verbose=0,

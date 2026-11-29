@@ -47,7 +47,13 @@ def load_secom(seed):
     y = pd.concat([train_y, test_y])
     y = y["Pass/Fail"].map({-1: 0, 1: 1})
     X, y = SMOTE(random_state=seed).fit_resample(X, y)
-    return train_test_split(X, y, test_size=0.2, stratify=y, random_state=seed)
+    train_X, X_hold, train_y, y_hold = train_test_split(
+        X, y, test_size=0.2, stratify=y, random_state=seed
+    )
+    val_X, test_X, val_y, test_y = train_test_split(
+        X_hold, y_hold, test_size=0.5, stratify=y_hold, random_state=seed
+    )
+    return train_X, val_X, test_X, train_y, val_y, test_y
 
 
 def build_model(input_size):
@@ -122,9 +128,10 @@ def main(seed):
 
     tf.random.set_seed(seed)
 
-    train_X, test_X, train_y, test_y = load_secom(seed)
+    train_X, val_X, test_X, train_y, val_y, test_y = load_secom(seed)
     scaler = StandardScaler()
     train_X = scaler.fit_transform(train_X)
+    val_X = scaler.transform(val_X)
     test_X = scaler.transform(test_X)
     num_labels = 2
 
@@ -181,7 +188,7 @@ def main(seed):
         granularity="edges",
         pretrain_epochs=PRE_PRUNE_EPOCHS,
         fine_tune_epochs=max(2, POST_PRUNE_EPOCHS // N_ROUNDS),
-        validation_data=(test_X, test_y),
+        validation_data=(val_X, val_y),
         hard_masking=True,
         reconstruct_model=True,
         fit_verbose=0,

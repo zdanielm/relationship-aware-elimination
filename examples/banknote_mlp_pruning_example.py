@@ -112,11 +112,15 @@ def main(seed):
     from sklearn.model_selection import train_test_split
 
     X, y = load_banknote()
-    train_X, test_X, train_y, test_y = train_test_split(
+    train_X, X_hold, train_y, y_hold = train_test_split(
         X, y, test_size=0.2, stratify=y, random_state=seed
+    )
+    val_X, test_X, val_y, test_y = train_test_split(
+        X_hold, y_hold, test_size=0.5, stratify=y_hold, random_state=seed
     )
     scaler = StandardScaler()
     train_X = scaler.fit_transform(train_X)
+    val_X = scaler.transform(val_X)
     test_X = scaler.transform(test_X)
     num_labels = 2
 
@@ -173,7 +177,7 @@ def main(seed):
         granularity="edges",
         pretrain_epochs=PRE_PRUNE_EPOCHS,
         fine_tune_epochs=max(2, POST_PRUNE_EPOCHS // N_ROUNDS),
-        validation_data=(test_X, test_y),
+        validation_data=(val_X, val_y),
         hard_masking=True,
         reconstruct_model=True,
         fit_verbose=0,

@@ -80,12 +80,12 @@ def evaluate(model, x, y, label):
 def confusion_diff_plot(y_true, y_pred_pre, y_pred_post, num_labels, title, out_path):
     cm_pre = confusion_matrix(y_true, y_pred_pre, labels=range(num_labels))
     cm_post = confusion_matrix(y_true, y_pred_post, labels=range(num_labels))
-    diff = cm_post - cm_pre
+    diff = cm_pre - cm_post
 
     fig, ax = plt.subplots(figsize=(7, 6))
     vmax = int(np.abs(diff).max()) or 1
     im = ax.imshow(diff, cmap="coolwarm", vmin=-vmax, vmax=vmax)
-    fig.colorbar(im, ax=ax, label="count change (final - pretrain)")
+    fig.colorbar(im, ax=ax, label="Absolute Difference")
     ax.set_xticks(range(num_labels))
     ax.set_yticks(range(num_labels))
     ax.set_xlabel("Predicted label")
@@ -93,8 +93,11 @@ def confusion_diff_plot(y_true, y_pred_pre, y_pred_post, num_labels, title, out_
     ax.set_title(title)
     for i in range(num_labels):
         for j in range(num_labels):
-            if diff[i, j]:
-                ax.text(j, i, str(int(diff[i, j])), ha="center", va="center", fontsize=8)
+            if cm_pre[i, j]:
+                pct = diff[i, j] / cm_pre[i, j] * 100
+                ax.text(j, i, f"{diff[i, j]:d} ({pct:.1f}%)", ha="center", va="center", fontsize=8)
+            else:
+                ax.text(j, i, f"{diff[i, j]:d}", ha="center", va="center", fontsize=8)
     fig.tight_layout()
     fig.savefig(out_path, dpi=150)
     plt.close(fig)
@@ -202,7 +205,7 @@ def main(seed):
         y_pred_pre,
         y_pred_final,
         num_labels,
-        f"Confusion matrix difference: final pruned ({iterative_post['sparsity_pct']}% sparse) - pretrain",
+        "Confusion Matrix Difference (Full-Pruned)\n(Banknote Dataset)",
         diff_path,
     )
     print(f"Saved confusion matrix difference to {diff_path}")

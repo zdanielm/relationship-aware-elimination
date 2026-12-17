@@ -8,21 +8,22 @@
 - Keras with Tensorflow backend **✅**
 - Iterative pruning **✅**
 - Keras 3.0, with PyTorch backend support **🚧**
-- Vanilla PyTorch support **🚧**
+- Vanilla PyTorch support **📜**
 
 ***Architecture Support:***
 ******
 
  - MLP (K) **✅**
- - MLP (PT) **🚧**
- - CNN (K) **🚧**
- - CNN (PT) **🚧**
+ - MLP (PT) **📜**
+ - CNN (K) **📜**
+ - CNN (PT) **📜**
 
 
 *Legend:*
 **✅** *(Done)*
-**🚧** *(In Progress - Planned update)*
+**🚧** *(In Progress)*
 **🧪** *(Under heavy Testing)*
+**📜** *(Planned)*
 🆕 *(New - Might still be unstable a bit)*
 *"K" (Keras)*
 *"PT" (PyTorch)*
